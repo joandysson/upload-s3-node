@@ -1,13 +1,12 @@
 import express from 'express'
-import 'express-async-errors'
-import routers from '@routers/index'
+import routers from './routers/index'
 import errorHandler from './app/errors/handler'
 import cors from 'cors'
 import path from 'path'
-import '@database/connect'
-import { Env } from '@interfaces/IEnv'
+import { connectDatabase } from './database/connect'
+import { Env } from './interfaces/IEnv'
 
-const { HOST, PORT } = process.env as Env
+const { HOST, PORT } = process.env as unknown as Env
 
 const app = express()
 
@@ -22,4 +21,16 @@ app.use('/files', express.static(path.resolve(__dirname, 'tmp', 'uploads')))
 app.use('/api/v1', routers)
 app.use(errorHandler)
 
-app.listen(PORT, () => console.log('api', `server ${HOST}:${PORT}`))
+async function start () {
+  await connectDatabase()
+  return app.listen(Number(PORT) || 3000, () => console.log('api', `server ${HOST}:${PORT}`))
+}
+
+if (require.main === module) {
+  start().catch((error: Error) => {
+    console.error('Failed to start:', error.message)
+    process.exitCode = 1
+  })
+}
+
+export default app

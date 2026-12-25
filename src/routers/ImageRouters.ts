@@ -1,7 +1,7 @@
 import { Router } from 'express'
-import ImageController from '@controllers/ImageController'
+import ImageController from '../app/controllers/ImageController'
 import multer from 'multer'
-import options from 'src/config/multer'
+import options from '../config/multer'
 
 const ImageRouters = Router()
 

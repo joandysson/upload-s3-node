@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import ImageRouters from '@routers/ImageRouters'
+import ImageRouters from './ImageRouters'
 
 const routers = Router()
 

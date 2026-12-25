@@ -1,8 +1,9 @@
 import mongoose from 'mongoose'
+import dotenv from 'dotenv'
+dotenv.config()
 
-mongoose.connect('mongodb+srv://srgama:WZiqYbh7WYwkbci2@cluster0.8bgdi.mongodb.net/upload?retryWrites=true&w=majority', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
-  .then(() => console.log('Database connected'))
-  .catch(() => console.log('Error at connet database'))
+export async function connectDatabase () {
+  if (!process.env.MONGO_URL) throw new Error('MONGO_URL is required')
+  await mongoose.connect(process.env.MONGO_URL)
+  console.log('Database connected')
+}
