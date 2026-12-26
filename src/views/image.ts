@@ -1,6 +1,6 @@
-import { IImage } from '@interfaces/IImage'
+import { IImage } from '../interfaces/IImage'
 
-export function renderImage (image: IImage) : IImage {
+export function renderImage (image: IImage) {
   const { _id, name, type, filename, size, url, createdAt } = image
 
   return {
@@ -11,9 +11,9 @@ export function renderImage (image: IImage) : IImage {
     size,
     url,
     createdAt
-  } as IImage
+  }
 }
 
-export function renderListImage (image: IImage[]) : IImage[] {
+export function renderListImage (image: IImage[]) {
   return image.map(image => renderImage(image))
 }

@@ -1,18 +1,19 @@
-import { Env } from '@interfaces/IEnv'
-import { params, verifyLabelType } from '@utils/rekognitionUtils'
-import aws from 'aws-sdk'
+import { Env } from '../../interfaces/IEnv'
+import { params, verifyLabelType } from '../utils/rekognitionUtils'
+import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3'
+import { RekognitionClient, DetectLabelsCommand } from '@aws-sdk/client-rekognition'
 import path from 'path'
 import { promisify } from 'util'
 import fs from 'fs'
 import mongoose, { Schema } from 'mongoose'
 import dotenv from 'dotenv'
-import { IImage } from '@interfaces/IImage'
+import { IImage } from '../../interfaces/IImage'
 dotenv.config()
 
-const { HOST, PORT, STORAGE_TYPE, BUCKET_NAME } = process.env as Env
-const s3 = new aws.S3()
+const { HOST, PORT, STORAGE_TYPE, BUCKET_NAME } = process.env as unknown as Env
+const s3 = new S3Client({})
 
-const ImageSchema: Schema = new Schema({
+const ImageSchema = new Schema<IImage>({
   id: String,
   name: String,
   type: String,
@@ -36,21 +37,17 @@ ImageSchema.pre('save', async function (this:IImage) {
 })
 
 async function detectImage (filename: string): Promise<(string | undefined)[] | undefined> {
-  const client = new aws.Rekognition()
-  return await new Promise((resolve, reject) => {
-    client.detectLabels(params(BUCKET_NAME, filename), (err, response) => {
-      if (err) return reject(err)
-      resolve(response.Labels?.map(label => label.Name))
-    })
-  })
+  const client = new RekognitionClient({})
+  const response = await client.send(new DetectLabelsCommand(params(BUCKET_NAME, filename)))
+  return response.Labels?.map(label => label.Name)
 }
 
-ImageSchema.pre('remove', async function (this:IImage) {
+ImageSchema.pre('deleteOne', { document: true, query: false }, async function (this:IImage) {
   if (STORAGE_TYPE === 's3') {
-    return s3.deleteObject({
+    return s3.send(new DeleteObjectCommand({
       Bucket: BUCKET_NAME,
       Key: this.filename
-    }).promise()
+    }))
   }
 
   return promisify(fs.unlink)(path.resolve(__dirname, '..', '..', 'tmp', 'uploads', this.filename))

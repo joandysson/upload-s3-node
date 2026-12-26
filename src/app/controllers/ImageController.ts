@@ -1,6 +1,6 @@
 import { Request, Response, Express } from 'express'
-import Image from '@models/Image'
-import { renderImage, renderListImage } from '@views/image'
+import Image from '../models/Image'
+import { renderImage, renderListImage } from '../../views/image'
 
 interface File extends Express.Multer.File {
   key: string,
@@ -34,7 +34,7 @@ class ImageController {
 
     if (!image) return response.status(404).json('image not found')
 
-    await image.remove()
+    await image.deleteOne()
 
     response.send()
   }
